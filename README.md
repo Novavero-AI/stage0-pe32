@@ -188,26 +188,16 @@ demonstrably the same compiler.
 
 From cc_x86 up, the chain compiles C rather than hand-written assembly, and the
 C it compiles first is M2-Planet's own: `M2-Planet/`, `M2libc/` and
-`mescc-tools/` are git submodules. Each follows upstream's default branch, with
-the commits upstream has not taken on top. Almost nothing in them is
+`mescc-tools/` are git submodules. Each is upstream's default branch as of the
+fork's last merge, with the commits upstream has not taken on top. Almost nothing in them is
 Windows-specific: mescc-tools needs kaem's changes listed above, and M2libc
 needs the `x86/windows/` target this project wrote and a Windows path in
 `_malloc_brk`.
 
-M2-Planet needs nothing Windows-specific either, but carries two fixes that
-are not. The first: `&&` and `||` were compiled as the exact same instruction as `&`
-and `|` on every architecture -- both sides evaluated unconditionally, no
-short-circuit, the raw bitwise combination kept as the result rather than
-0 or 1. `if (p && *p)`, the ordinary C idiom for "don't read through a
-pointer that might be null", read through it first and checked second.
-Found by exactly that shape crashing GNU Mes's own `__assert_fail` on this
-port -- the two are pinned against each other for a reason -- but the bug
-and the fix are both general; nothing about them is Windows's.
-
-The second: `&p[i]` started from the address of the variable `p` rather than
-its value whenever `p` was a pointer or a global array, so it compiled to the
-wrong address without a warning. Upstream's own fix covers local arrays only;
-this one is offered upstream.
+M2-Planet needs nothing Windows-specific either, but carries two general
+fixes. `&&` and `||` short-circuit and yield 0 or 1, so `if (p && *p)` never
+reads through a null `p`. `&p[i]` starts from the value of `p`, not the
+address of the variable `p`, when `p` is a pointer or a global array.
 
 `mescc-tools-extra/` follows upstream's master as well, with nothing on top,
 because nothing in it needed porting at all. It is not part of the chain, which
