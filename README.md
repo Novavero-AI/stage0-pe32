@@ -113,8 +113,10 @@ a multiple of `FileAlignment`, is left as the exact length of the program, and
 that Windows does accept.
 
 This chain does not use kaem: cmd.exe drives it, see Building above. Its last
-link builds kaem all the same, for what builds *on* the chain: nova-nix, which
-has no cmd.exe to reach for, wants a shell that is itself built from source.
+link builds kaem all the same, for what builds *on* the chain:
+[nova-pkgs](https://github.com/Novavero-AI/nova-pkgs), whose builds run under
+nova-nix with no cmd.exe to reach for, wants a shell that is itself built from
+source.
 kaem's changes for Windows are all under `__windows__`, in the mescc-tools fork
 named under Building:
 
