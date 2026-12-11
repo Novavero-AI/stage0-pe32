@@ -79,6 +79,15 @@ The first thing the build does is assemble `hex0_x86.hex0` with the seed and
 require the result to be identical to the seed; if it is not, the build stops
 with `hex0.exe is not the seed`.
 
+`x86/answers` records the SHA-256 of every program the build makes, as
+stage0-posix's `x86.answers` does, and CI checks the build against it on x64
+and ARM64 Windows, which build the same bytes. After the build, from the root
+of the clone, in Git Bash:
+
+    sha256sum -c x86/answers
+
+A change to a link that changes what the build makes updates the file.
+
 ## How this differs from stage0-posix
 
 There are no syscalls. A PE32 image here imports nothing at all: it finds ntdll
