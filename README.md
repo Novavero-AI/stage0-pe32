@@ -223,6 +223,21 @@ plumbing a C program needs, standing on M2libc's `x86/windows/ntdll-i386.hex2`
 the same way `x86/cc_x86.M1` stands on this repository's. See their own
 headers for what each routine does.
 
+`M2libc/x86/windows/utf8.c` is compiled into every program built on
+`libc-core.M1`, whichever C library it uses. A C string is UTF-8, and Windows
+keeps file names, the command line and the environment in UTF-16, so `_start`
+hands `main` its arguments and its environment as UTF-8, and every call that
+names a file, a program, an argument or an environment entry converts it on
+the way to ntdll. Text that is not UTF-8 names nothing: the call fails, and
+no file is taken for it. UTF-8 has nothing to spell a surrogate without its
+pair, which Windows allows in all three. A working directory that holds one
+cannot be read, an environment entry that holds one is left out of `envp`,
+and a program given an argument that holds one says which argument and exits
+before `main`. hex0 through cc_x86 convert nothing: each takes its arguments
+from the command line as UTF-16 and hands them to ntdll as they are.
+`x86/Development/utf8-test.c` is what CI runs on names PowerShell makes and
+reads by their own spelling.
+
 The two C libraries need different things done around `main`, so
 `libc-core.M1`'s `_start` calls `:__libc_init` before it and `:__libc_fini`
 after it, and catm decides what those are:
@@ -253,21 +268,22 @@ expects; `PE32-i386.hex2` expects `:PE_end`. `M2libc/x86/windows/pe-end-shim.M1`
 defines `:PE_end` at that same address without touching M2-Planet's source --
 catm puts it right after M2's output.
 
-`M2libc/x86/windows/` is where the port actually lives. `bootstrap.c` is the
-whole C library for the stages that can use `--bootstrap-mode`; `unistd.c`,
-`fcntl.c` and `sys/stat.c` are the POSIX layer underneath M2libc's own
-`stdio.c` for the stages that cannot. A file descriptor is a Windows HANDLE,
-with 0, 1 and 2 still meaning the three standard streams -- no real handle is
-that small, so nothing above can tell. `open` shares the file for reading,
-writing and deletion, because a POSIX open is never refused for another process
-having the file open: GNU Mes keeps each file it writes open until it exits,
-and MesCC runs M1 on the assembly it has just written. `brk` has nothing to ask
-the kernel for, since the image carries its writable memory with it. Windows
-runs a PE because its header says so and keeps no executable bit, but a Nix
-archive records one for every regular file, so `chmod` keeps the owner execute
-bit as the `nova.exec` alternate data stream nova-nix reads it from: set, the
-stream is made; clear, it is removed. hex2 built from C calls
-`chmod(output, 0750)` on what it links, so its output is marked as on Linux.
+`M2libc/x86/windows/` is where the port actually lives. `bootstrap.c` and
+`utf8.c` are the whole C library for the stages that can use
+`--bootstrap-mode`; `unistd.c`, `fcntl.c` and `sys/stat.c` are the POSIX
+layer underneath M2libc's own `stdio.c` for the stages that cannot. A file
+descriptor is a Windows HANDLE, with 0, 1 and 2 still meaning the three
+standard streams -- no real handle is that small, so nothing above can tell.
+`open` shares the file for reading, writing and deletion, because a POSIX
+open is never refused for another process having the file open: GNU Mes keeps
+each file it writes open until it exits, and MesCC runs M1 on the assembly it
+has just written. `brk` has nothing to ask the kernel for, since the image
+carries its writable memory with it. Windows runs a PE because its header
+says so and keeps no executable bit, but a Nix archive records one for every
+regular file, so `chmod` keeps the owner execute bit as the `nova.exec`
+alternate data stream nova-nix reads it from: set, the stream is made; clear,
+it is removed. hex2 built from C calls `chmod(output, 0750)` on what it
+links, so its output is marked as on Linux.
 
 Everything M2libc's `unistd.h` and `sys/stat.h` declare is there.
 `M2libc/x86/windows/ntdll.c` is what the rest of it stands on:

@@ -132,10 +132,10 @@ jobs:
         working-directory: x86
         run: |
           function step { & $args[0] @($args | Select-Object -Skip 1); if ($LASTEXITCODE -ne 0) { throw "$($args[0]) exited $LASTEXITCODE" } }
-          $libc = 'sys/types.h', 'stddef.h', 'sys/utsname.h', 'x86/windows/ntdll.c',
-            'x86/windows/unistd.c', 'x86/windows/process.c', 'x86/windows/fcntl.c', 'fcntl.c',
-            'x86/windows/sys/stat.c', 'ctype.c', 'stdlib.c', 'stdarg.h', 'stdio.h', 'stdio.c',
-            'bootstrappable.c' | ForEach-Object { '-f'; "../M2libc/$_" }
+          $libc = 'sys/types.h', 'stddef.h', 'sys/utsname.h', 'x86/windows/utf8.c',
+            'x86/windows/ntdll.c', 'x86/windows/unistd.c', 'x86/windows/process.c',
+            'x86/windows/fcntl.c', 'fcntl.c', 'x86/windows/sys/stat.c', 'ctype.c', 'stdlib.c',
+            'stdarg.h', 'stdio.h', 'stdio.c', 'bootstrappable.c' | ForEach-Object { '-f'; "../M2libc/$_" }
           $win = '../M2libc/x86/windows'
           step ./artifact/M2.exe --architecture x86 -D __windows__=1 @libc `
             -f Development/exit-flush-test.c -o artifact/exit-flush-test.M1
@@ -164,10 +164,10 @@ jobs:
         run: |
           function step { & $args[0] @($args | Select-Object -Skip 1); if ($LASTEXITCODE -ne 0) { throw "$($args[0]) exited $LASTEXITCODE" } }
           function marked($path) { [bool](Get-Item -LiteralPath $path -Stream nova.exec -ErrorAction SilentlyContinue) }
-          $libc = 'sys/types.h', 'stddef.h', 'sys/utsname.h', 'x86/windows/ntdll.c',
-            'x86/windows/unistd.c', 'x86/windows/process.c', 'x86/windows/fcntl.c', 'fcntl.c',
-            'x86/windows/sys/stat.c', 'ctype.c', 'stdlib.c', 'stdarg.h', 'stdio.h', 'stdio.c',
-            'bootstrappable.c' | ForEach-Object { '-f'; "../M2libc/$_" }
+          $libc = 'sys/types.h', 'stddef.h', 'sys/utsname.h', 'x86/windows/utf8.c',
+            'x86/windows/ntdll.c', 'x86/windows/unistd.c', 'x86/windows/process.c',
+            'x86/windows/fcntl.c', 'fcntl.c', 'x86/windows/sys/stat.c', 'ctype.c', 'stdlib.c',
+            'stdarg.h', 'stdio.h', 'stdio.c', 'bootstrappable.c' | ForEach-Object { '-f'; "../M2libc/$_" }
           $win = '../M2libc/x86/windows'
           step ./artifact/M2.exe --architecture x86 -D __windows__=1 @libc `
             -f Development/chmod-test.c -o artifact/chmod-test.M1
@@ -213,10 +213,10 @@ jobs:
         working-directory: x86
         run: |
           function step { & $args[0] @($args | Select-Object -Skip 1); if ($LASTEXITCODE -ne 0) { throw "$($args[0]) exited $LASTEXITCODE" } }
-          $libc = 'sys/types.h', 'stddef.h', 'sys/utsname.h', 'x86/windows/ntdll.c',
-            'x86/windows/unistd.c', 'x86/windows/process.c', 'x86/windows/fcntl.c', 'fcntl.c',
-            'x86/windows/sys/stat.c', 'ctype.c', 'stdlib.c', 'stdarg.h', 'stdio.h', 'stdio.c',
-            'bootstrappable.c' | ForEach-Object { '-f'; "../M2libc/$_" }
+          $libc = 'sys/types.h', 'stddef.h', 'sys/utsname.h', 'x86/windows/utf8.c',
+            'x86/windows/ntdll.c', 'x86/windows/unistd.c', 'x86/windows/process.c',
+            'x86/windows/fcntl.c', 'fcntl.c', 'x86/windows/sys/stat.c', 'ctype.c', 'stdlib.c',
+            'stdarg.h', 'stdio.h', 'stdio.c', 'bootstrappable.c' | ForEach-Object { '-f'; "../M2libc/$_" }
           $win = '../M2libc/x86/windows'
           step ./artifact/M2.exe --architecture x86 -D __windows__=1 @libc `
             -f Development/malloc-align-test.c -o artifact/malloc-align-test.M1
@@ -241,10 +241,10 @@ jobs:
         working-directory: x86
         run: |
           function step { & $args[0] @($args | Select-Object -Skip 1); if ($LASTEXITCODE -ne 0) { throw "$($args[0]) exited $LASTEXITCODE" } }
-          $libc = 'sys/types.h', 'stddef.h', 'sys/utsname.h', 'x86/windows/ntdll.c',
-            'x86/windows/unistd.c', 'x86/windows/process.c', 'x86/windows/fcntl.c', 'fcntl.c',
-            'x86/windows/sys/stat.c', 'ctype.c', 'stdlib.c', 'stdarg.h', 'stdio.h', 'stdio.c',
-            'bootstrappable.c' | ForEach-Object { '-f'; "../M2libc/$_" }
+          $libc = 'sys/types.h', 'stddef.h', 'sys/utsname.h', 'x86/windows/utf8.c',
+            'x86/windows/ntdll.c', 'x86/windows/unistd.c', 'x86/windows/process.c',
+            'x86/windows/fcntl.c', 'fcntl.c', 'x86/windows/sys/stat.c', 'ctype.c', 'stdlib.c',
+            'stdarg.h', 'stdio.h', 'stdio.c', 'bootstrappable.c' | ForEach-Object { '-f'; "../M2libc/$_" }
           $win = '../M2libc/x86/windows'
           step ./artifact/M2.exe --architecture x86 -D __windows__=1 @libc `
             -f Development/share-test.c -o artifact/share-test.M1
@@ -270,7 +270,7 @@ jobs:
         run: |
           function step { & $args[0] @($args | Select-Object -Skip 1); if ($LASTEXITCODE -ne 0) { throw "$($args[0]) exited $LASTEXITCODE" } }
           $win = '../M2libc/x86/windows'
-          step ./artifact/M2.exe --architecture x86 --bootstrap-mode -f "$win/bootstrap.c" `
+          step ./artifact/M2.exe --architecture x86 --bootstrap-mode -f "$win/bootstrap.c" -f "$win/utf8.c" `
             -f Development/empty-name-test.c -o artifact/empty-name-test.M1
           step ./artifact/catm.exe artifact/empty-name-test-0.M1 ../M2libc/x86/x86_defs.M1 `
             "$win/libc-core.M1" "$win/libc-bootstrap.M1" artifact/empty-name-test.M1 "$win/pe-end-shim.M1"
@@ -285,6 +285,175 @@ jobs:
             if ($kept -ne "kept`n") { throw "kept.txt holds '$kept' after an empty name was opened" }
           } finally { Pop-Location }
           "an empty name opened no file, and the file opened before it kept its line"
+
+      # A C string is UTF-8 and Windows keeps every name in UTF-16: file
+      # names, the command line and the environment. The name used here is
+      # U+00E9, U+0142, U+4E2D and U+1F600: two, two, three and four bytes
+      # of UTF-8, and the last a surrogate pair in UTF-16. M2, M1 and
+      # hex2-new build the test program in a directory and under a file name
+      # spelled that way, so each of the three opens such a path, and
+      # hex2-new marks what it links through one. The program is then run at
+      # that path: it writes down its arguments and an environment value,
+      # opens a file, makes one, makes a directory and reports it as its
+      # working directory, and starts itself as a child. PowerShell makes and
+      # reads every file through Win32 by its real name and compares bytes,
+      # so a name that reached some other file fails here. Text that is not
+      # UTF-8 names no file: for each kind, the file its bytes spell at one
+      # byte to a character is put there to be taken for it, and has to come
+      # through untouched with every call refused, in the middle of a name
+      # and at the end of one. Half a surrogate pair is not UTF-16 and has
+      # no UTF-8: an argument holding one stops the program before main,
+      # which says which argument it was, an environment entry holding one,
+      # which a PowerShell child is shown to receive, is left out of what
+      # main is given, with the entries on either side of it still there,
+      # and in a directory whose name holds one the program can make a
+      # directory and change to it but getcwd fails. kaem runs a script
+      # named that way, which starts the program by that name with an
+      # argument, a variable and an environment value spelled the same.
+      # Where the startup code keeps the arguments, the environment and the
+      # path being opened cannot be overrun: an argument of twenty thousand
+      # three-byte characters and an environment of three thousand entries
+      # arrive whole, and a second program, built on the C library M2 and M1
+      # are built on, asks for names as long as a path may be, which fills
+      # the path's buffer, and longer, gets no file, and finds its
+      # environment as it was.
+      - name: Names outside ASCII reach the files and programs they name
+        shell: pwsh
+        working-directory: x86
+        run: |
+          function step { & $args[0] @($args | Select-Object -Skip 1); if ($LASTEXITCODE -ne 0) { throw "$($args[0]) exited $LASTEXITCODE" } }
+          function marked($path) { [bool](Get-Item -LiteralPath $path -Stream nova.exec -ErrorAction SilentlyContinue) }
+          function holds($name, $text) {
+            $got = [BitConverter]::ToString([IO.File]::ReadAllBytes((Join-Path $PWD $name)))
+            $want = [BitConverter]::ToString($utf8.GetBytes($text))
+            if ($got -ne $want) { throw "$name holds $got, not $want" }
+          }
+          $libc = 'sys/types.h', 'stddef.h', 'sys/utsname.h', 'x86/windows/utf8.c',
+            'x86/windows/ntdll.c', 'x86/windows/unistd.c', 'x86/windows/process.c',
+            'x86/windows/fcntl.c', 'fcntl.c', 'x86/windows/sys/stat.c', 'ctype.c', 'stdlib.c',
+            'stdarg.h', 'stdio.h', 'stdio.c', 'bootstrappable.c' | ForEach-Object { '-f'; "../M2libc/$_" }
+          $win = '../M2libc/x86/windows'
+          $utf8 = [Text.UTF8Encoding]::new($false, $true)
+          $odd = -join ([char]0xE9, [char]0x142, [char]0x4E2D, [char]::ConvertFromUtf32(0x1F600))
+          $dir = "artifact/utf8-$odd"
+          Remove-Item -LiteralPath $dir -Recurse -Force -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory $dir | Out-Null
+          step ./artifact/M2.exe --architecture x86 -D __windows__=1 @libc `
+            -f Development/utf8-test.c -o "$dir/$odd.M1"
+          step ./artifact/M1.exe --architecture x86 --little-endian `
+            -f ../M2libc/x86/x86_defs.M1 -f "$win/libc-core.M1" -f "$win/libc-full.M1" `
+            -f "$dir/$odd.M1" -f "$win/pe-end-shim.M1" -o "$dir/$odd.hex2"
+          step ./artifact/hex2-new.exe --architecture x86 --little-endian --base-address '0x400000' `
+            -f "$win/PE32-i386.hex2" -f "$win/ntdll-i386.hex2" -f "$dir/$odd.hex2" -o "$dir/$odd.exe"
+          if (-not (marked "$dir/$odd.exe")) { throw "hex2 did not mark $odd.exe" }
+          step ./artifact/M2.exe --architecture x86 --bootstrap-mode -f "$win/bootstrap.c" -f "$win/utf8.c" `
+            -f ../M2libc/bootstrappable.c -f Development/long-name-test.c -o "$dir/long-name.M1"
+          step ./artifact/M1.exe --architecture x86 --little-endian `
+            -f ../M2libc/x86/x86_defs.M1 -f "$win/libc-core.M1" -f "$win/libc-bootstrap.M1" `
+            -f "$dir/long-name.M1" -f "$win/pe-end-shim.M1" -o "$dir/long-name.hex2"
+          step ./artifact/hex2-new.exe --architecture x86 --little-endian --base-address '0x400000' `
+            -f "$win/PE32-i386.hex2" -f "$win/ntdll-i386.hex2" -f "$dir/long-name.hex2" -o "$dir/long-name.exe"
+          Push-Location -LiteralPath $dir
+          try {
+            $self = Join-Path $PWD "$odd.exe"
+            $arg = "$odd $odd"
+            $value = "$odd;$odd"
+            $handed = "$arg`n$odd`n$value`n"
+
+            $env:UTF8_TEST = $value
+            try { step $self show seen.txt $arg $odd } finally { Remove-Item Env:UTF8_TEST }
+            holds seen.txt $handed
+
+            [IO.File]::WriteAllText((Join-Path $PWD "in-$odd.txt"), 'read')
+            $got = & $self read "in-$odd.txt"
+            if ($LASTEXITCODE -ne 0) { throw "read in-$odd.txt exited $LASTEXITCODE" }
+            if ($got -ne 'read') { throw "in-$odd.txt read as '$got'" }
+            step $self write "out-$odd.txt" written
+            holds "out-$odd.txt" written
+
+            step $self enter "dir-$odd" cwd.txt
+            $cwd = $utf8.GetString([IO.File]::ReadAllBytes((Join-Path $PWD "dir-$odd/cwd.txt")))
+            if (-not $cwd.EndsWith("\utf8-$odd\dir-$odd", [StringComparison]::Ordinal)) { throw "the working directory came back as $cwd" }
+
+            $lone = "lone-$([char]0xD83D)"
+            New-Item -ItemType Directory -Path $lone | Out-Null
+            Push-Location -LiteralPath $lone
+            try { & $self enter sub cwd.txt } finally { Pop-Location }
+            if ($LASTEXITCODE -ne 1) { throw "enter in a directory holding half a surrogate pair exited $LASTEXITCODE, not 1" }
+            if (-not (Test-Path -LiteralPath (Join-Path $lone sub) -PathType Container)) { throw "enter made no directory in $lone" }
+            if (Test-Path -LiteralPath (Join-Path $lone sub/cwd.txt)) { throw "getcwd gave a name for a directory that is not UTF-16" }
+
+            step $self spawn $value $self show child.txt $arg $odd
+            holds child.txt $handed
+
+            [IO.File]::WriteAllText((Join-Path $PWD "$odd.kaem"), "NAME=$odd`n$($self.Replace('\', '/')) show kaem.txt `${NAME} x$odd`n")
+            $env:UTF8_TEST = $value
+            try { step ../kaem.exe --strict -f "$odd.kaem" } finally { Remove-Item Env:UTF8_TEST }
+            holds kaem.txt "$odd`nx$odd`n$value`n"
+
+            $half = "x$([char]0xD83D)"
+            $said = (& $self show half.txt $odd $half 2>&1 | ForEach-Object { "$_" }) -join "`n"
+            if ($LASTEXITCODE -ne 1 -or -not $said.Contains('argv[4] is not UTF-16')) {
+              $main = 'nothing, as it did not run'
+              if (Test-Path -LiteralPath half.txt) { $main = [BitConverter]::ToString([IO.File]::ReadAllBytes((Join-Path $PWD half.txt))) }
+              throw "an argument holding half a surrogate pair exited $LASTEXITCODE and said '$said'; main was handed $main"
+            }
+
+            $env:UTF8_TEST_A = $odd
+            $env:UTF8_TEST_B = $half
+            $env:UTF8_TEST_C = $value
+            try {
+              $passed = & (Get-Process -Id $PID).Path -NoProfile -Command '([int[]][char[]]$env:UTF8_TEST_B) -join " "'
+              if ($passed -ne '120 55357') { throw "PowerShell handed a child UTF8_TEST_B as $passed, not x and U+D83D" }
+              step $self list entries.txt UTF8_TEST_
+            } finally { Remove-Item Env:UTF8_TEST_A, Env:UTF8_TEST_B, Env:UTF8_TEST_C }
+            holds entries.txt "UTF8_TEST_A=$odd`nUTF8_TEST_C=$value`n"
+
+            $wide = "$([char]0x4E2D)" * 20000
+            step $self show wide.txt $wide
+            holds wide.txt "$wide`n`n"
+
+            $many = 1..3000 | ForEach-Object { 'UTF8_TEST_{0:D4}' -f $_ }
+            foreach ($name in $many) { Set-Item -LiteralPath "Env:$name" -Value "$odd$name" }
+            try { step $self list many.txt UTF8_TEST_ } finally { foreach ($name in $many) { Remove-Item -LiteralPath "Env:$name" } }
+            holds many.txt (($many | ForEach-Object { "$_=$odd$_`n" }) -join '')
+
+            $long = Join-Path $PWD long-name.exe
+            $env:UTF8_TEST = $value
+            try {
+              foreach ($count in 20000, 32767, 32768, 300000) {
+                step $long $count "long-$count.txt"
+                holds "long-$count.txt" "$value`n"
+              }
+            } finally { Remove-Item Env:UTF8_TEST }
+
+            $refused = [ordered]@{
+              'a byte that continues nothing' = 'A9'
+              'a sequence cut short' = 'E4B8'
+              'two bytes where one would do' = 'C1BF'
+              'three bytes where two would do' = 'E09FBF'
+              'four bytes where three would do' = 'F08FBFBF'
+              'half of a surrogate pair' = 'EDA0BD'
+              'a surrogate pair with each half spelled' = 'EDA0BDEDB880'
+              'a code point past U+10FFFF' = 'F4908080'
+              'a first byte of five' = 'F888808080'
+              'a byte no sequence has' = 'FF'
+            }
+            $before = (Get-ChildItem -Force -Name | Sort-Object) -join "`n"
+            foreach ($what in $refused.Keys) {
+              foreach ($hex in "6E6F2D$($refused[$what])2E747874", "6E6F2D$($refused[$what])") {
+                $decoy = [Text.Encoding]::Latin1.GetString([Convert]::FromHexString($hex))
+                [IO.File]::WriteAllText((Join-Path $PWD $decoy), 'decoy')
+                & $self refuse $hex
+                if ($LASTEXITCODE -ne 0) { throw "$what was taken for a name: refuse $hex exited $LASTEXITCODE" }
+                holds $decoy decoy
+                [IO.File]::Delete((Join-Path $PWD $decoy))
+              }
+            }
+            $after = (Get-ChildItem -Force -Name | Sort-Object) -join "`n"
+            if ($after -ne $before) { throw "a name that is not UTF-8 made a file:`n$after" }
+          } finally { Pop-Location }
+          "names outside ASCII reached the files and programs they name, and what is not UTF-8 or UTF-16 named nothing"
 
   regenerate:
     name: Generated sources match their generators
