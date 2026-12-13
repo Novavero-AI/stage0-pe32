@@ -349,12 +349,18 @@ What it rests on:
   `waitpid` bringing back what the child exited with, and `fork` with `execve`
   after it. CI does not run them.
 
-`waitpid` stores 256 times the child's exit status, the encoding a caller's
-`WEXITSTATUS` expects. A child that dies of an exception exits with an
-`NTSTATUS` such as `0xC0000005`, which that multiplication wraps to `0x500`, so
-it reads as a normal exit with status 5. This and the unchecked lock offset are
-tracked, with the rest of what is known to be wrong, in the
-[open issues](https://github.com/Novavero-AI/stage0-pe32/issues).
+`waitpid` stores the status word POSIX does, so a caller's `WIFEXITED` and
+`WEXITSTATUS`, or `WIFSIGNALED` and `WTERMSIG`, read it as they would anywhere.
+A child that exited has the low eight bits of its exit code in the second byte.
+A child that dies of an exception is ended with the exception's `NTSTATUS`,
+and `waitpid` reports it as killed by a signal. The comment above
+`__wait_status` in `M2libc/x86/windows/process.c` says which statuses are
+crashes and which signal each is reported as. A program that passes `exit` a
+number from `0xC0000000` up, -1 among them, cannot be told from one that
+crashed. `x86/Development/wait-test.c` is what CI crashes in six ways and
+exits with in others, to check what `waitpid` and `spawn` make of each. The
+unchecked lock offset is tracked, with the rest of what is known to be wrong,
+in the [open issues](https://github.com/Novavero-AI/stage0-pe32/issues).
 
 A file the parent had open is open in the child, at the same descriptor.
 `fork` asks the clone to inherit handles, and that is why the shared
@@ -386,10 +392,11 @@ exec: one process where fork plus execve is two.
 A pid is the process handle, the way a file descriptor is a file handle.
 `execve` does not replace the running image, because nothing on Windows can:
 it starts the program, waits for it and exits with its status, so it does not
-return and the process's exit status is the child's. `spawn` beside them is
-`__spawn` then `waitpid` in one call, returning what the program exited with,
-under the name M2libc's UEFI target gives it, and it is what kaem uses for
-every command but `exec`.
+return and the process's exit status is the child's, a crash's `NTSTATUS`
+included. `spawn` beside them is `__spawn` then `waitpid` in one call,
+returning what the program exited with, or the signal's number if it crashed,
+as kaem's `what_exit` does where kaem forks. It has the name M2libc's UEFI
+target gives it, and it is what kaem uses for every command but `exec`.
 
 The child inherits this process's three standard handles, which is what makes
 redirection possible. Each handle is duplicated with `OBJ_INHERIT` and its
