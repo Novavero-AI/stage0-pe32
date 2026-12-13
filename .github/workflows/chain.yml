@@ -470,7 +470,8 @@ jobs:
       # the low byte of the last two. Each case runs again through execve,
       # which has to end as its child did. kaem runs its commands through
       # spawn and stops on a crash with the signal's number, as it does where
-      # it forks and waits.
+      # it forks and waits, and twenty commands run through spawn leave the
+      # program holding no more handles than one did.
       - name: waitpid reports a crashed child as killed by a signal
         shell: pwsh
         working-directory: x86
@@ -518,6 +519,7 @@ jobs:
               step $self expect $status $answer $self @child
               step $self expect $status $answer $self become $self @child
             }
+            step $self handles 20 $self exit 0
           } finally { Pop-Location }
           "waitpid reports an exit as an exit and a crash as its signal, through spawn and execve too, and kaem stops on a crash"
 

@@ -27,9 +27,15 @@
  *                                      give the status word STATUS, and once
  *                                      with spawn, which has to answer
  *                                      ANSWER
+ *   wait-test handles N PROGRAM ARG... start PROGRAM with the ARGs through
+ *                                      spawn once, and then N times more,
+ *                                      which have to leave this process
+ *                                      holding as many handles as the first
+ *                                      left it
  *
- * expect exits 0 when it got what it expected and 1 when it did not, saying
- * what it got on stdout; any mode exits 2 when its arguments are wrong.
+ * expect and handles exit 0 when they got what they expected and 1 when they
+ * did not, saying what they got on stdout; any mode exits 2 when its
+ * arguments are wrong.
  *
  * Built and run by the chain's CI against the full M2libc and libc-full.M1;
  * the step there lists the files it compiles with. */
@@ -118,6 +124,46 @@ int expect(int status, int answer, char** args)
 	return 1;
 }
 
+/* How many handles this process holds, or -1. */
+int handle_count()
+{
+	int (*NtQueryInformationProcess)(int, int, int, int, int);
+	int* count;
+	int n;
+
+	NtQueryInformationProcess = __ntdll_resolve("NtQueryInformationProcess");
+	count = calloc(1, 4);
+	/* forwards: NtQueryInformationProcess(NtCurrentProcess,
+	 *                                     ProcessHandleCount, count, 4, NULL) */
+	n = -1;
+	if(0 == NtQueryInformationProcess(0, 4, count, 20, -1)) n = count[0];
+	free(count);
+	return n;
+}
+
+/* The first spawn may leave something ntdll keeps for the rest of the
+ * process, so the count is taken after it. */
+int handles(int times, char** args)
+{
+	int before;
+	int after;
+	int i;
+
+	if(0 != spawn(args[0], args, NULL)) return 1;
+	before = handle_count();
+	i = 0;
+	while(i < times)
+	{
+		if(0 != spawn(args[0], args, NULL)) return 1;
+		i = i + 1;
+	}
+	after = handle_count();
+	if((0 <= before) && (before == after)) return 0;
+	say("handles after one spawn: ", before);
+	say("and after the rest: ", after);
+	return 1;
+}
+
 int main(int argc, char** argv)
 {
 	if(3 > argc) return 2;
@@ -127,6 +173,11 @@ int main(int argc, char** argv)
 	{
 		execve(argv[2], &argv[2], NULL);
 		return 1;
+	}
+	if(match("handles", argv[1]))
+	{
+		if(4 > argc) return 2;
+		return handles(strtoint(argv[2]), &argv[3]);
 	}
 	if(match("expect", argv[1]))
 	{

@@ -395,8 +395,10 @@ it starts the program, waits for it and exits with its status, so it does not
 return and the process's exit status is the child's, a crash's `NTSTATUS`
 included. `spawn` beside them is `__spawn` then `waitpid` in one call,
 returning what the program exited with, or the signal's number if it crashed,
-as kaem's `what_exit` does where kaem forks. It has the name M2libc's UEFI
-target gives it, and it is what kaem uses for every command but `exec`.
+as kaem's `what_exit` does where kaem forks, and closing the process handle
+once the wait is over, so a shell keeps none for the commands it has run. It
+has the name M2libc's UEFI target gives it, and it is what kaem uses for
+every command but `exec`.
 
 The child inherits this process's three standard handles, which is what makes
 redirection possible. Each handle is duplicated with `OBJ_INHERIT` and its
@@ -416,7 +418,8 @@ poked, the handle it ends up with is not the one it was given, and
 parent's own handle names the pipe it really is. The handle the parent
 duplicated is still there and still works -- writing to it by number, from
 inside the child, reaches the parent's pipe -- so what is lost is the three
-fields, not the handles.
+fields, not the handles. The parent closes its duplicates once the child is
+made, which by then has its own copies of them.
 
 The flag that stops it is `STARTF_USESTDHANDLES`, in the parameter block's
 `WindowFlags` at `0x68`. ReactOS's `SetUpHandles`
