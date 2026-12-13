@@ -697,11 +697,13 @@ def emit_next_token(a, tabs=False, escapes=False):
 def emit_open_file(a, check_status=False, inheritable=False, share_all=False):
     """Open one file by DOS path; see the DOC entry.
 
-    check_status adds a test of the returned NTSTATUS, so a file that could not
-    be opened comes back as 0 rather than as whatever NtCreateFile left in its
-    out-parameter.  It is off by default because hex0 carries its own copy of
-    this routine and hex0 has to keep assembling to exactly the seed; only the
-    shared plumbing, which nothing below M0 uses, asks for it.
+    check_status adds a test of what RtlDosPathNameToNtPathName_U answers and
+    of the NTSTATUS NtCreateFile returns, so a path that does not convert, or
+    a file that could not be opened, comes back as 0 rather than as whatever
+    NtCreateFile made of a stale path or left in its out-parameter.  It is off
+    by default because hex0 carries its own copy of this routine and hex0 has
+    to keep assembling to exactly the seed; only the shared plumbing, which
+    nothing below M0 uses, asks for it.
     """
     a.label("open_file")
     a.mov_mem_r("g_access", "ecx", "stash DesiredAccess")
@@ -710,6 +712,12 @@ def emit_open_file(a, check_status=False, inheritable=False, share_all=False):
     a.push_lbl("nt_path", "NtPathName (UNICODE_STRING, ntdll allocates the buffer)")
     a.push_r("eax", "DosPathName")
     a.call_mem("fn_rtlpath", "resolves a relative path against the working directory")
+    if check_status:
+        # A BOOLEAN, in al.  On FALSE -- an empty name, or a relative one
+        # whose full path is longer than a path may be -- nt_path still holds
+        # the previous call's path, and NtCreateFile would open that file.
+        a.raw(bytes.fromhex("84C0"), a._c("test al, al", "FALSE: the path has no NT path"))
+        a.jcc("e", "open_file.fail", "je open_file.fail")
     a.mov_mem_imm("oa", 24, "OBJECT_ATTRIBUTES.Length = 24 (x86 sizeof)", off=0)
     a.mov_mem_imm("oa", 0, "OBJECT_ATTRIBUTES.RootDirectory = NULL", off=4)
     a.mov_mem_lbl("oa", "nt_path", "OBJECT_ATTRIBUTES.ObjectName = &nt_path", off=8)

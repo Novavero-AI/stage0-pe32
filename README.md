@@ -347,11 +347,13 @@ child receives, and it receives it under the *same number*, which is what keeps
 the number in the child's copy of memory meaningful. POSIX hands every
 descriptor to a child across both fork and exec unless it is marked
 `FD_CLOEXEC`, and there is no `FD_CLOEXEC` here to ask for the other behaviour.
-Only the shared copy asks for it, and only the shared copy shares a file for
-writing and deletion as well as reading: `hex0`, `hex1`, `hex2` and `catm` carry
-their own `open_file`, none of them forks, and `hex0`'s bytes *are* the seed the
-chain is checked against -- so changing theirs would move the trust anchor to
-no purpose.
+Only the shared copy asks for it, only the shared copy shares a file for
+writing and deletion as well as reading, and only the shared copy refuses a
+name `RtlDosPathNameToNtPathName_U` cannot convert, such as an empty one: given
+one, `hex0`, `hex1`, `hex2` and `catm` open whatever path was converted before
+it. They carry their own `open_file`, none of them forks, and `hex0`'s bytes
+*are* the seed the chain is checked against -- so changing theirs would move
+the trust anchor to no purpose.
 
 Four calls, and a caller wanting a child may say either what POSIX says or the
 shorter thing Windows can do directly:

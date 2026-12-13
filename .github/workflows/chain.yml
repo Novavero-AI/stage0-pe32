@@ -258,6 +258,34 @@ jobs:
           try { step ./share-test.exe } finally { Pop-Location }
           "share.txt opened to read while it was open to write, and the line read back"
 
+      # open_file, which every program from M0 up shares, asks
+      # RtlDosPathNameToNtPathName_U for the NT path of a name. A name with
+      # none, an empty one among them, has to open nothing, not the file the
+      # call before it opened. The program makes kept.txt and then opens an
+      # empty name to write and to read; it exits 1 if either gives it a
+      # file, and kept.txt has to hold the line it was given.
+      - name: A name with no NT path opens no file
+        shell: pwsh
+        working-directory: x86
+        run: |
+          function step { & $args[0] @($args | Select-Object -Skip 1); if ($LASTEXITCODE -ne 0) { throw "$($args[0]) exited $LASTEXITCODE" } }
+          $win = '../M2libc/x86/windows'
+          step ./artifact/M2.exe --architecture x86 --bootstrap-mode -f "$win/bootstrap.c" `
+            -f Development/empty-name-test.c -o artifact/empty-name-test.M1
+          step ./artifact/catm.exe artifact/empty-name-test-0.M1 ../M2libc/x86/x86_defs.M1 `
+            "$win/libc-core.M1" "$win/libc-bootstrap.M1" artifact/empty-name-test.M1 "$win/pe-end-shim.M1"
+          step ./artifact/M0.exe artifact/empty-name-test-0.M1 artifact/empty-name-test.hex2
+          step ./artifact/catm.exe artifact/empty-name-test-0.hex2 "$win/PE32-i386.hex2" "$win/ntdll-i386.hex2" `
+            artifact/empty-name-test.hex2
+          step ./artifact/hex2.exe artifact/empty-name-test-0.hex2 artifact/empty-name-test.exe
+          Push-Location artifact
+          try {
+            step ./empty-name-test.exe
+            $kept = [IO.File]::ReadAllText((Join-Path $PWD kept.txt))
+            if ($kept -ne "kept`n") { throw "kept.txt holds '$kept' after an empty name was opened" }
+          } finally { Pop-Location }
+          "an empty name opened no file, and the file opened before it kept its line"
+
   regenerate:
     name: Generated sources match their generators
     # The scripts in x86/Development write every .hex0, .hex1 and .hex2 source,

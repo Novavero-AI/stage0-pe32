@@ -210,7 +210,9 @@ matters here.""",
 "open_file": """open_file(eax = path, ecx = DesiredAccess, edx = CreateDisposition)
 -> handle, or 0 if the file could not be opened.
 RtlDosPathNameToNtPathName_U turns the DOS path into the NT path NtCreateFile
-needs, resolving a relative path against the working directory.
+needs, resolving a relative path against the working directory.  A path it
+cannot convert -- an empty one, or a relative one whose full path is longer
+than a path may be -- comes back as 0 without NtCreateFile being asked.
 FILE_SYNCHRONOUS_IO_NONALERT keeps the file position in the I/O manager, which
 is why every read and write passes a NULL ByteOffset and still advances.
 The path is UTF-16, which is the only kind ntdll takes.
