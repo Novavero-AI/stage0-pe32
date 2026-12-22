@@ -204,11 +204,13 @@ demonstrably the same compiler.
 
 From cc_x86 up, the chain compiles C rather than hand-written assembly, and the
 C it compiles first is M2-Planet's own: `M2-Planet/`, `M2libc/` and
-`mescc-tools/` are git submodules. Each is upstream's default branch as of the
-fork's last merge, with the commits upstream has not taken on top. Almost nothing in them is
-Windows-specific: mescc-tools needs kaem's changes listed above, and M2libc
-needs the `x86/windows/` target this project wrote and a Windows path in
-`_malloc_brk`.
+`mescc-tools/` are git submodules. M2libc and mescc-tools are upstream's default
+branch as of the fork's last merge, with the commits upstream has not taken on
+top. M2-Planet is pinned before the upstream change that scales pointer
+arithmetic by the target's size, which GNU Mes does not support, with the fork's
+two fixes on top. Almost nothing in them is Windows-specific: mescc-tools needs
+kaem's changes listed above, and M2libc needs the `x86/windows/` target this
+project wrote and a Windows path in `_malloc_brk`.
 
 M2-Planet needs nothing Windows-specific either, but carries two general
 fixes. `&&` and `||` short-circuit and yield 0 or 1, so `if (p && *p)` never
